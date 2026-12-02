@@ -12,7 +12,7 @@ namespace xUnitHelpers.Moq
 
             logger.Verify(x => x.Log(It.Is<LogLevel>(level => level == logLevel),
                     It.IsAny<EventId>(),
-                    It.Is<It.IsAnyType>((v, t) => v.ToString() == message),
+                    It.Is<It.IsAnyType>((v, t) => v != null && v.ToString() == message),
                     It.IsAny<Exception>(),
                     It.Is<Func<It.IsAnyType, Exception?, string>>((v, t) => true)),
                 (Times)times);

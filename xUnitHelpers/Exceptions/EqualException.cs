@@ -2,13 +2,19 @@
 
 namespace xUnitHelpers.Exceptions
 {
-    public class EqualException<T> : EqualException
+    public class EqualException<T> : XunitException
     {
-        public EqualException(T expected, T actual, string userMessage) : base(expected, actual)
+        public EqualException(T expected, T actual, string userMessage)
+            : this(expected, actual, userMessage, Xunit.Sdk.EqualException.ForMismatchedValues(expected, actual, null).Message)
+        {
+        }
+
+        internal EqualException(T expected, T actual, string userMessage, string assertionMessage)
+            : base(userMessage + "\n" + assertionMessage)
         {
             UserMessage = userMessage;
         }
 
-        public override string Message => UserMessage + "\n" + base.Message;
+        public string UserMessage { get; }
     }
 }

@@ -1,25 +1,28 @@
-mode: ContinuousDelivery
-next-version: 1.0.17
-major-version-bump-message: "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([\\w\\s]*\\))?(!:|:.*\\n\\n((.+\\n)+\\n)?BREAKING CHANGE:\\s.+)"
-minor-version-bump-message: "^(feat)(\\([\\w\\s]*\\))?:"
-patch-version-bump-message: "^(fix)(\\([\\w\\s]*\\))?:"
-branches:
+calculation:
+  branches:
     develop:
-        tag: beta
-        increment: None
+      increment: None
+      label: beta
     main:
-        regex: ^master$|^main$
-        tag: ''
-        increment: None
-        prevent-increment-of-merged-branch-version: true
-        track-merge-target: false
-        tracks-release-branches: false
-        is-release-branch: false
+      increment: None
+      is-release-branch: false
+      label: ''
+      prevent-increment:
+        of-merged-branch: true
+      regex: '^main$'
+      track-merge-target: false
+      tracks-release-branches: false
     pull-request:
-        tag: alpha
-        increment: Inherit
-        track-merge-target: false
-        tag-number-pattern: '[/-](?<number>\d+)[-/]'
-ignore:
+      increment: Inherit
+      label: "alpha.{Number}"
+      regex: "^(pull-requests|pull|pr)[\\\\/-](?<Number>\\d*)"
+      track-merge-target: false
+  ignore:
     sha: []
-merge-message-formats: {}
+  major-version-bump-message: "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([\\w\\s]*\\))?(!:|:.*\\n\\n((.+\\n)+\\n)?BREAKING CHANGE:\\s.+)"
+  merge-message-formats: {}
+  minor-version-bump-message: "^(feat)(\\([\\w\\s]*\\))?:"
+  mode: ContinuousDelivery
+  next-version: 1.0.17
+  patch-version-bump-message: "^(fix)(\\([\\w\\s]*\\))?:"
+output: {}
