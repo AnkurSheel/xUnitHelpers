@@ -13,9 +13,9 @@ namespace xUnitHelpers
             {
                 Assert.Equal(expected, actual);
             }
-            catch (EqualException)
+            catch (EqualException exception)
             {
-                throw new EqualException<T>(expected, actual, userMessage);
+                throw new EqualException<T>(expected, actual, userMessage, exception.Message);
             }
         }
 
@@ -25,9 +25,9 @@ namespace xUnitHelpers
             {
                 Assert.Contains(expectedValue, collection);
             }
-            catch (ContainsException)
+            catch (ContainsException exception)
             {
-                throw new ContainsException<T>(expectedValue, collection, userMessage);
+                throw new ContainsException<T>(expectedValue, collection, userMessage, exception.Message);
             }
         }
     }
