@@ -65,4 +65,4 @@ public void FileAsSourceForMultipleTests2(int data, string expected)
 ```
 
 More examples of usage can be found in the
-[Examples project](https://github.com/AnkurSheel/xUnitHelpers/blob/master/xUnitHelpers.Examples/JsonFileDataAttributeExamples.cs)
+[Examples project](https://github.com/AnkurSheel/xUnitHelpers/blob/main/xUnitHelpers.Examples/JsonFileDataAttributeExamples.cs)

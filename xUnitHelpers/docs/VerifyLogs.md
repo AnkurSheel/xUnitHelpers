@@ -32,4 +32,4 @@ _loggerMock.VerifyLogging("Error Message")
             .VerifyLogging("Debug Message", LogLevel.Debug);
 ```
 
-More examples of usage can be found in the [Examples project](https://github.com/AnkurSheel/xUnitHelpers/blob/master/xUnitHelpers.Examples/Moq/VerifyLoggingExamples.cs).
+More examples of usage can be found in the [Examples project](https://github.com/AnkurSheel/xUnitHelpers/blob/main/xUnitHelpers.Examples/Moq/VerifyLoggingExamples.cs).
