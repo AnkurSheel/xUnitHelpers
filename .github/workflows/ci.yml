@@ -51,13 +51,46 @@ jobs:
           path: '**/*.trx'
           if-no-files-found: warn
 
-  pack:
+  version:
     needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
       semver: ${{ steps.gitversion.outputs.semver }}
+      changed: ${{ steps.gitversion.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore local tools
+        run: dotnet tool restore
+
+      - name: Calculate package version
+        id: gitversion
+        run: |
+          dotnet gitversion --output json --no-fetch --telemetry-opt-out --log-file console > version.json
+          semver=$(jq -r '.SemVer' version.json)
+          source_semver=$(jq -r '.SemVerSourceSemVer // ""' version.json)
+          if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" && "$semver" == "$source_semver" ]]; then
+            changed=false
+          else
+            changed=true
+          fi
+          echo "semver=$semver" >> "$GITHUB_OUTPUT"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  pack:
+    if: github.event_name == 'pull_request' || needs.version.outputs.changed == 'true'
+    needs: [test, version]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,23 +102,14 @@ jobs:
             10.0.x
             11.0.x
 
-      - name: Restore local tools
-        run: dotnet tool restore
-
-      - name: Calculate package version
-        id: gitversion
-        run: |
-          dotnet gitversion --output json --no-fetch --telemetry-opt-out --log-file console > version.json
-          echo "semver=$(jq -r '.SemVer' version.json)" >> "$GITHUB_OUTPUT"
-
       - name: Build library
         env:
-          PACKAGE_VERSION: ${{ steps.gitversion.outputs.semver }}
+          PACKAGE_VERSION: ${{ needs.version.outputs.semver }}
         run: dotnet build xUnitHelpers/xUnitHelpers.csproj --configuration Release "/p:Version=$PACKAGE_VERSION"
 
       - name: Pack NuGet package
         env:
-          PACKAGE_VERSION: ${{ steps.gitversion.outputs.semver }}
+          PACKAGE_VERSION: ${{ needs.version.outputs.semver }}
         run: dotnet pack xUnitHelpers/xUnitHelpers.csproj --configuration Release --include-symbols --no-build --output artifacts "/p:Version=$PACKAGE_VERSION"
 
       - name: Upload NuGet package
@@ -97,9 +121,9 @@ jobs:
 
   publish:
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.changed == 'true') ||
       github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: [test, pack]
+    needs: [test, version, pack]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -136,8 +160,8 @@ jobs:
           done
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, pack, publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.version.outputs.changed == 'true'
+    needs: [test, version, pack, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -147,7 +171,7 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ needs.pack.outputs.semver }}
-          name: v${{ needs.pack.outputs.semver }}
+          tag_name: v${{ needs.version.outputs.semver }}
+          name: v${{ needs.version.outputs.semver }}
           body_path: CHANGELOG.md
           generate_release_notes: true
