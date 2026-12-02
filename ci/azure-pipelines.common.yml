@@ -25,13 +25,13 @@ jobs:
           - script: dotnet tool restore
             displayName: Install GitVersion
 
-          - script: dotnet dotnet-gitversion -l console -output buildserver -nofetch
+          - script: dotnet gitversion --log-file console --output buildserver --no-fetch --telemetry-opt-out
             displayName: Get Build Version
 
-          - script: dotnet build $(libraryProject) --configuration $(buildConfiguration) /p:Version=$(GitVersion.NuGetVersionV2)
+          - script: dotnet build $(libraryProject) --configuration $(buildConfiguration) /p:Version=$(GitVersion_SemVer)
             displayName: Build Library
 
-          - script: dotnet pack $(libraryProject) --configuration $(buildConfiguration) --include-symbols --no-build --output $(Build.ArtifactStagingDirectory) /p:Version=$(GitVersion.NuGetVersionV2)
+          - script: dotnet pack $(libraryProject) --configuration $(buildConfiguration) --include-symbols --no-build --output $(Build.ArtifactStagingDirectory) /p:Version=$(GitVersion_SemVer)
             displayName: Build Nuget Package
 
           - task: NuGetCommand@2
@@ -49,8 +49,8 @@ jobs:
                 action: 'create'
                 target: '$(Build.SourceVersion)'
                 tagSource: 'userSpecifiedTag'
-                tag: 'v$(GitVersion.NuGetVersionV2)'
-                title: 'v$(GitVersion.NuGetVersionV2)'
+                tag: 'v$(GitVersion_SemVer)'
+                title: 'v$(GitVersion_SemVer)'
                 releaseNotesFilePath: 'CHANGELOG.md'
                 compareWith: 'lastFullRelease'
                 addChangelog: true
