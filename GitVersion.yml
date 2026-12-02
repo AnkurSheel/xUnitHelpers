@@ -7,6 +7,7 @@ calculation:
       increment: None
       is-release-branch: false
       label: ''
+      mode: ContinuousDeployment
       prevent-increment:
         of-merged-branch: true
       regex: '^main$'
